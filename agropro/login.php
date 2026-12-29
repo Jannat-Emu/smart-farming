@@ -1,0 +1,243 @@
+<?php
+include 'db.php';
+session_start();
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $input1 = trim($_POST['mb_num']);
+    $input2 = $_POST['id'];
+
+    // Admin login: email + password (stored hashed)
+    $stmt = $conn->prepare("SELECT password FROM admin WHERE username = ?");
+    $stmt->bind_param("s", $input1);
+    $stmt->execute();
+    $admin = $stmt->get_result()->fetch_assoc();
+    if ($admin && password_verify($input2, $admin['password'])) {
+        session_regenerate_id(true);
+        $_SESSION['admin_username'] = $input1;
+        header("Location: admin_view.php");
+        exit();
+    }
+
+    // Farmer login: mobile number + id
+    $stmt = $conn->prepare("SELECT id FROM farmer WHERE mb_num = ? AND id = ?");
+    $stmt->bind_param("ss", $input1, $input2);
+    $stmt->execute();
+    $fr = $stmt->get_result()->fetch_assoc();
+    if ($fr) {
+        $_SESSION["farmer_id"] = $fr["id"];
+        $_SESSION['mb_num'] = $input1;
+        echo "<script>alert('Farmer Login Successful!'); window.location.href='index.php';</script>";
+    } else {
+        echo "<script>alert('Invalid credentials!'); window.location.href='login.php';</script>";
+    }
+
+    $conn->close();
+}
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - Smart Farming</title>
+  <link rel="stylesheet" href="loginstyle.css">
+</head>
+<body>
+<style>
+  * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Poppins', sans-serif;
+  background: 
+  linear-gradient(rgba(227, 227, 227, 0.171), rgba(5, 96, 5, 0.275)),
+      url('images/bd/login.jpg') center/cover no-repeat;
+  position: relative;
+  overflow: hidden;
+}
+
+
+body::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(240, 248, 242, 0.4); 
+  z-index: 0;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  padding: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.container h1 {
+  border-radius: 18px;
+  
+  font-size: 2.5rem;
+  color: #0a4a1b; 
+  margin-bottom: 1.5rem;
+  text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.login-container {
+  background: rgba(255, 255, 255, 0.514); 
+  backdrop-filter: blur(2px); 
+  border: 1px solid rgba(255, 255, 255, 0.192); 
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+  border-radius: 15px;
+}
+
+
+.login-container h2 {
+  margin-bottom: 1.8rem;
+  font-size: 1.8rem;
+  color: #3a5a40; 
+  font-weight: 600;
+}
+
+.login-container form input {
+  width: 100%;
+  padding: 15px 18px;
+  margin: 0.8rem 0;
+  border: 1px solid #d1e3d4;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: all 0.3s;
+  background: rgba(255,255,255,0.9);
+}
+
+.login-container form input:focus {
+  outline: none;
+  border-color: #4a8c6d; 
+  box-shadow: 0 0 0 4px rgba(74, 140, 109, 0.15);
+  background: white;
+}
+
+.login-container form button {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #4a8c6d, #3a6b53);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1.2rem;
+  transition: all 0.3s;
+  box-shadow: 0 5px 15px rgba(58, 107, 83, 0.3);
+}
+
+.login-container form button:hover {
+  background: linear-gradient(135deg, #3a6b53, #2a4f3c); 
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(58, 107, 83, 0.4);
+}
+
+.register-link {
+  margin-top: 1.8rem;
+  font-size: 0.95rem;
+  color: #5a6d5a;
+}
+
+.register-link a {
+  color: #4a8c6d; 
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.register-link a:hover {
+  color: #3a6b53; 
+}
+
+.register-link a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #3a6b53;
+  transition: width 0.3s;
+}
+
+.register-link a:hover::after {
+  width: 100%;
+}
+
+
+.decorative-circle {
+  position: absolute;
+  border-radius: 50%;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+.circle-1 {
+  width: 250px;
+  height: 250px;
+  top: -50px;
+  left: -50px;
+  background: radial-gradient(circle, rgba(164, 209, 178, 0.4) 0%, rgba(164, 209, 178, 0) 70%);
+}
+
+.circle-2 {
+  width: 350px;
+  height: 350px;
+  bottom: -100px;
+  right: -100px;
+  background: radial-gradient(circle, rgba(116, 166, 131, 0.3) 0%, rgba(116, 166, 131, 0) 70%);
+}
+
+
+@keyframes float-leaf {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-15px) rotate(2deg); }
+}
+
+</style>
+
+
+<div class="container">
+  <h1>Welcome to Smart Farming</h1> 
+  
+  <div class="login-container">
+    <h2>Login</h2>
+    
+    <form action="login.php" method="POST">
+      <input type="text" placeholder="Mobile Number or Admin Email" name="mb_num" required>
+      <input type="password" placeholder="Enter your Password" name="id" required>
+      <button type="submit">Login</button>
+    </form>
+    <p class="register-link">
+      Don't have an account? <a href="registration.php">Register here</a>
+    </p>
+  </div>
+</div>
+
+</body>
+</html>
